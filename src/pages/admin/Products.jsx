@@ -5,6 +5,7 @@ import { Modal, PageSkeleton, ErrorState, StatusBadge, ConfirmDialog, DataTable 
 import { Search, Plus, Trash2, Edit, Eye } from 'lucide-react';
 import AdminProductCreate from './ProductCreate';
 import AdminProductEdit from './ProductEdit';
+import ProductViewModal from './ProductViewModal';
 
 const CATEGORY_MAP = {
   'respiratory-medical-equipment': 'Respiratory & Medical Equipment',
@@ -27,6 +28,7 @@ export default function AdminProducts() {
   const [confirmDel, setConfirmDel] = useState({ open: false, id: null, name: '' });
   const [productModal, setProductModal] = useState(null);
   const [selectedProductId, setSelectedProductId] = useState(null);
+  const [viewProductId, setViewProductId] = useState(null);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -220,7 +222,7 @@ export default function AdminProducts() {
             data={products}
             rowActions={[
               { key: 'edit', label: 'Edit', icon: Edit, onClick: (r) => openEditProduct(r.id) },
-              { key: 'view', label: 'View', icon: Eye, onClick: (r) => navigate(`/products/${r.slug}`) },
+              { key: 'view', label: 'View', icon: Eye, onClick: (r) => setViewProductId(r.id) },
               { key: 'delete', label: 'Archive', icon: Trash2, onClick: (r) => handleArchive(r.id, r.name) },
             ]}
           />
@@ -255,6 +257,12 @@ export default function AdminProducts() {
           <AdminProductCreate isDialog onClose={closeProductModal} onSaved={handleProductSaved} />
         )}
       </Modal>
+
+      <ProductViewModal
+        productId={viewProductId}
+        isOpen={Boolean(viewProductId)}
+        onClose={() => setViewProductId(null)}
+      />
     </div>
   );
 }

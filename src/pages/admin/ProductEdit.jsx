@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { api, assetUrl } from '../../utils/api';
-import { PageSkeleton, ErrorState, FileUpload, FormInput, FormTextarea, FormSelect, FormCheckbox, Toast } from '../../components/admin/ui/Common';
+import { PageSkeleton, ErrorState, FileUpload, FormInput, FormTextarea, FormSelect, FormSwitch, Toast } from '../../components/admin/ui/Common';
 import { ArrowLeft, ChevronRight, Trash2 } from 'lucide-react';
 
 export default function AdminProductEdit({ id: productId, isDialog = false, onClose, onSaved }) {
@@ -11,7 +11,7 @@ export default function AdminProductEdit({ id: productId, isDialog = false, onCl
   const [form, setForm] = useState({
     name: '', slug: '', category_id: '', short_description: '', full_description: '',
     features: [], specifications: [], instructions: [], precautions: [],
-    source_page: '', main_image: '', featured: false, sort_order: 0, status: 'draft',
+    source_page: '', main_image: '', featured: false, sort_order: 0, status: 'published',
     seo_title: '', seo_description: '',
   });
   const [images, setImages] = useState([]);
@@ -100,7 +100,11 @@ export default function AdminProductEdit({ id: productId, isDialog = false, onCl
         source_page: form.source_page ? Number.parseInt(form.source_page, 10) : undefined,
         featured: form.featured === true,
         sort_order: parseInt(form.sort_order, 10) || 0,
-        status: form.status || 'draft',
+        status: 'published',
+        seo_title: form.name.trim(),
+        seo_description: form.short_description.trim()
+          ? `${form.name.trim()} - ${form.short_description.trim()}`
+          : `${form.name.trim()} - Quality healthcare products from Ocean Care.`,
       };
       await api.updateAdminProduct(id, payload);
       if (newImages.length > 0) {
@@ -156,7 +160,7 @@ export default function AdminProductEdit({ id: productId, isDialog = false, onCl
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {!isDialog && <div className="flex items-center gap-3">
         <button onClick={() => navigate('/admin/products')} className="p-2 text-muted-foreground hover:text-blue-600">
           <ArrowLeft size={18} strokeWidth={2} />
@@ -175,16 +179,17 @@ export default function AdminProductEdit({ id: productId, isDialog = false, onCl
         <Toast isOpen={toast.open} type={toast.type} title={toast.title} description={toast.description} onClose={() => setToast({ open: false, type: 'success', title: '', description: '' })} autoHide />
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-8">
-        <div className="rounded-xl border border-white/60 bg-white shadow-sm p-6">
-          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-6">Basic Information</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <form onSubmit={handleSubmit} className="space-y-3">
+        <div className="rounded-xl border border-white/60 bg-white p-3 shadow-sm sm:p-4">
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">Basic Information</h2>
+          <div className="grid grid-cols-1 gap-x-4 gap-y-1 md:grid-cols-2 lg:grid-cols-3 [&>div]:mb-0">
             <FormInput
               label="Product Name *"
               name="name"
               value={form.name}
               onChange={handleChange}
               required
+              placeholder="e.g. Nebulizer Piston Compressor"
             />
             <FormInput
               label="URL Slug *"
@@ -192,6 +197,8 @@ export default function AdminProductEdit({ id: productId, isDialog = false, onCl
               value={form.slug}
               onChange={handleChange}
               required
+              helperText="Unique URL used for this product."
+              placeholder="product-url-slug"
             />
             <FormSelect
               label="Category *"
@@ -202,53 +209,15 @@ export default function AdminProductEdit({ id: productId, isDialog = false, onCl
               placeholder="Select category"
               options={categories.map((category) => ({ value: category.id, label: category.name }))}
             />
-            <FormSelect
-              label="Status"
-              name="status"
-              value={form.status}
-              onChange={handleChange}
-              options={[
-                { value: 'draft', label: 'Draft' },
-                { value: 'published', label: 'Published' },
-                { value: 'archived', label: 'Archived' },
-              ]}
-            />
-            <FormInput
-              label="Source Page"
-              name="source_page"
-              type="number"
-              value={form.source_page}
-              onChange={handleChange}
-              placeholder="Catalogue page number"
-            />
-            <FormInput
-              label="Main Image URL"
-              name="main_image"
-              value={form.main_image}
-              onChange={handleChange}
-              placeholder="https://example.com/image.jpg"
-            />
-            <FormInput
-              label="SEO Title"
-              name="seo_title"
-              value={form.seo_title}
-              onChange={handleChange}
-            />
-            <FormInput
-              label="SEO Description"
-              name="seo_description"
-              value={form.seo_description}
-              onChange={handleChange}
-            />
           </div>
         </div>
 
-        <div className="rounded-xl border border-white/60 bg-white shadow-sm p-6">
-          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-6">Product Images</h2>
+        <div className="rounded-xl border border-white/60 bg-white p-3 shadow-sm sm:p-4">
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">Product Images</h2>
           <div className="space-y-4">
             <FileUpload
-              label="Upload Additional Images"
-              helperText="Upload product images."
+              label="Upload Product Images"
+              helperText="Upload product images. The first image will be used as the main image."
               accept="image/*"
               multiple
               onChange={setNewImages}
@@ -269,60 +238,66 @@ export default function AdminProductEdit({ id: productId, isDialog = false, onCl
           </div>
         </div>
 
-        <div className="rounded-xl border border-white/60 bg-white shadow-sm p-6">
-          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-6">Descriptions & Details</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="rounded-xl border border-white/60 bg-white p-3 shadow-sm sm:p-4">
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">Descriptions & Details</h2>
+          <div className="grid grid-cols-1 gap-x-4 gap-y-1 md:grid-cols-2 lg:grid-cols-3 [&>div]:mb-0">
             <FormTextarea
               label="Short Description"
               name="short_description"
               value={form.short_description}
               onChange={handleChange}
-              rows={3}
+              rows={2}
+              placeholder="Brief product summary"
             />
             <FormTextarea
               label="Full Description"
               name="full_description"
               value={form.full_description}
               onChange={handleChange}
-              rows={4}
+              rows={2}
+              placeholder="Detailed product description"
             />
             <FormTextarea
               label="Features (one per line)"
               name="features"
               value={Array.isArray(form.features) ? form.features.join('\n') : form.features || ''}
               onChange={(e) => handleArrayChange('features', e.target.value.split('\n').filter(Boolean))}
-              rows={4}
+              rows={2}
+              placeholder="Feature 1\nFeature 2\nFeature 3"
             />
             <FormTextarea
               label="Specifications (JSON array)"
               name="specifications"
               value={Array.isArray(form.specifications) ? JSON.stringify(form.specifications, null, 2) : form.specifications || '[]'}
               onChange={(e) => handleArrayChange('specifications', e.target.value)}
-              rows={4}
+              rows={2}
               className="font-mono text-xs"
+              placeholder='[{"label": "Material", "value": "Plastic"}]'
             />
             <FormTextarea
               label="Usage Instructions (one per line)"
               name="instructions"
               value={Array.isArray(form.instructions) ? form.instructions.join('\n') : form.instructions || ''}
               onChange={(e) => handleArrayChange('instructions', e.target.value.split('\n').filter(Boolean))}
-              rows={4}
+              rows={2}
+              placeholder="Instruction 1\nInstruction 2\nInstruction 3"
             />
             <FormTextarea
               label="Precautions (one per line)"
               name="precautions"
               value={Array.isArray(form.precautions) ? form.precautions.join('\n') : form.precautions || ''}
               onChange={(e) => handleArrayChange('precautions', e.target.value.split('\n').filter(Boolean))}
-              rows={4}
+              rows={2}
+              placeholder="Precaution 1\nPrecaution 2\nPrecaution 3"
             />
           </div>
         </div>
 
-        <div className="rounded-xl border border-white/60 bg-white shadow-sm p-6">
-          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-6">Publishing</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="rounded-xl border border-white/60 bg-white p-3 shadow-sm sm:p-4">
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-foreground">Publishing</h2>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 [&>div]:mb-0">
             <div className="space-y-3">
-              <FormCheckbox
+              <FormSwitch
                 label="Featured Product"
                 name="featured"
                 checked={form.featured === true}
@@ -340,9 +315,9 @@ export default function AdminProductEdit({ id: productId, isDialog = false, onCl
           </div>
         </div>
 
-        <div className="flex gap-3">
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           {isDialog && (
-            <button type="button" onClick={onClose} disabled={saveLoading} className="rounded-lg border border-slate-200 px-4 py-3 text-sm font-medium text-foreground">
+            <button type="button" onClick={onClose} disabled={saveLoading} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-foreground">
               Cancel
             </button>
           )}
@@ -350,7 +325,7 @@ export default function AdminProductEdit({ id: productId, isDialog = false, onCl
             type="button"
             onClick={handleArchive}
             disabled={saveLoading}
-            className="flex-1 py-4 rounded-lg border border-red-100 bg-red-50/30 text-red-700 font-semibold hover:bg-red-100 disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-100 bg-red-50/30 px-4 py-2 text-sm font-semibold text-red-700 transition-colors hover:bg-red-100 disabled:opacity-60"
           >
             <Trash2 size={20} strokeWidth={2} />
             Archive Product
@@ -358,7 +333,7 @@ export default function AdminProductEdit({ id: productId, isDialog = false, onCl
           <button
             type="submit"
             disabled={saveLoading}
-            className="flex-1 py-4 rounded-lg border border-white/60 bg-blue-600 text-white font-semibold shadow-sm hover:bg-blue-700 disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/60 bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:opacity-60"
           >
             {saveLoading ? (
               <>
