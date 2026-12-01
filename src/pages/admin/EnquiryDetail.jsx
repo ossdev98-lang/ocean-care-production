@@ -17,7 +17,6 @@ const statusColors = {
 export default function AdminEnquiryDetail() {
   const { id } = useParams();
   const [enquiry, setEnquiry] = useState(null);
-  const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [replyMessage, setReplyMessage] = useState('');
@@ -30,7 +29,6 @@ export default function AdminEnquiryDetail() {
       setLoading(true);
       const data = await api.getAdminEnquiry(id);
       setEnquiry(data.enquiry);
-      setMessages(data.messages || []);
       setError(null);
     } catch (err) {
       setError(err.message || 'Failed to load enquiry');
@@ -144,6 +142,10 @@ export default function AdminEnquiryDetail() {
                   <p className="text-sm text-foreground">{enquiry.customer_name}</p>
                 </div>
                 <div className="space-y-2">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Company</p>
+                  <p className="text-sm text-foreground">{enquiry.company_name || '—'}</p>
+                </div>
+                <div className="space-y-2">
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Email</p>
                   <p className="text-sm text-foreground"><a href={`mailto:${enquiry.email}`} className="text-blue-600 hover:underline">{enquiry.email}</a></p>
                 </div>
@@ -172,24 +174,6 @@ export default function AdminEnquiryDetail() {
                 </div>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-white/30">
-                <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Conversation</h3>
-                <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2">
-                  {messages.length === 0 ? (
-                    <div className="text-center py-8 text-muted-foreground text-sm">No conversation history yet.</div>
-                  ) : messages.map((msg, i) => (
-                    <div key={i} className={`flex ${msg.direction === 'inbound' ? 'justify-start' : 'justify-end'}`}>
-                      <div className={`max-w-[80%] rounded-lg p-4 ${msg.direction === 'inbound' ? 'bg-white/30 border border-white/60' : 'bg-blue-600 text-white'}`}>
-                        <div className="flex justify-between items-start mb-1">
-                          <span className="text-xs font-medium">{msg.direction === 'inbound' ? 'Customer' : 'You'}</span>
-                          <span className="text-xs text-muted-foreground">{new Date(msg.created_at).toLocaleString('en-IN')}</span>
-                        </div>
-                        <div className="text-sm leading-relaxed">{msg.body}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
             </div>
           </div>
         </div>
