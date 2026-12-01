@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { api, assetUrl } from '../../utils/api';
 import { PageSkeleton, ErrorState, FileUpload, FormInput, FormTextarea, FormSelect, FormSwitch, Toast } from '../../components/admin/ui/Common';
+import ArrayFieldEditor from '../../components/admin/ui/ArrayFieldEditor';
 import { ArrowLeft, ChevronRight, Trash2 } from 'lucide-react';
 
 export default function AdminProductEdit({ id: productId, isDialog = false, onClose, onSaved }) {
@@ -90,13 +91,17 @@ export default function AdminProductEdit({ id: productId, isDialog = false, onCl
       if (newImages.length > 10) {
         throw new Error('You can upload a maximum of 10 product images at a time.');
       }
+      const specifications = form.specifications.filter((item) => item.label.trim() || item.value.trim());
+      if (specifications.some((item) => !item.label.trim() || !item.value.trim())) {
+        throw new Error('Complete both the name and value for each specification.');
+      }
       const payload = {
         ...form,
         category_id: Number.parseInt(form.category_id, 10),
-        features: Array.isArray(form.features) ? form.features : (form.features ? form.features.split('\n').filter(Boolean) : []),
-        specifications: Array.isArray(form.specifications) ? form.specifications : (form.specifications ? JSON.parse(form.specifications || '[]') : []),
-        instructions: Array.isArray(form.instructions) ? form.instructions : (form.instructions ? form.instructions.split('\n').filter(Boolean) : []),
-        precautions: Array.isArray(form.precautions) ? form.precautions : (form.precautions ? form.precautions.split('\n').filter(Boolean) : []),
+        features: form.features.map((item) => item.trim()).filter(Boolean),
+        specifications,
+        instructions: form.instructions.map((item) => item.trim()).filter(Boolean),
+        precautions: form.precautions.map((item) => item.trim()).filter(Boolean),
         source_page: form.source_page ? Number.parseInt(form.source_page, 10) : undefined,
         featured: form.featured === true,
         sort_order: parseInt(form.sort_order, 10) || 0,
@@ -257,38 +262,30 @@ export default function AdminProductEdit({ id: productId, isDialog = false, onCl
               rows={2}
               placeholder="Detailed product description"
             />
-            <FormTextarea
-              label="Features (one per line)"
+            <ArrayFieldEditor
               name="features"
-              value={Array.isArray(form.features) ? form.features.join('\n') : form.features || ''}
-              onChange={(e) => handleArrayChange('features', e.target.value.split('\n').filter(Boolean))}
-              rows={2}
-              placeholder="Feature 1\nFeature 2\nFeature 3"
+              label="Features"
+              values={form.features}
+              onChange={(value) => handleArrayChange('features', value)}
             />
-            <FormTextarea
-              label="Specifications (JSON array)"
+            <ArrayFieldEditor
               name="specifications"
-              value={Array.isArray(form.specifications) ? JSON.stringify(form.specifications, null, 2) : form.specifications || '[]'}
-              onChange={(e) => handleArrayChange('specifications', e.target.value)}
-              rows={2}
-              className="font-mono text-xs"
-              placeholder='[{"label": "Material", "value": "Plastic"}]'
+              label="Specifications"
+              kind="specifications"
+              values={form.specifications}
+              onChange={(value) => handleArrayChange('specifications', value)}
             />
-            <FormTextarea
-              label="Usage Instructions (one per line)"
+            <ArrayFieldEditor
               name="instructions"
-              value={Array.isArray(form.instructions) ? form.instructions.join('\n') : form.instructions || ''}
-              onChange={(e) => handleArrayChange('instructions', e.target.value.split('\n').filter(Boolean))}
-              rows={2}
-              placeholder="Instruction 1\nInstruction 2\nInstruction 3"
+              label="Usage Instructions"
+              values={form.instructions}
+              onChange={(value) => handleArrayChange('instructions', value)}
             />
-            <FormTextarea
-              label="Precautions (one per line)"
+            <ArrayFieldEditor
               name="precautions"
-              value={Array.isArray(form.precautions) ? form.precautions.join('\n') : form.precautions || ''}
-              onChange={(e) => handleArrayChange('precautions', e.target.value.split('\n').filter(Boolean))}
-              rows={2}
-              placeholder="Precaution 1\nPrecaution 2\nPrecaution 3"
+              label="Precautions"
+              values={form.precautions}
+              onChange={(value) => handleArrayChange('precautions', value)}
             />
           </div>
         </div>
@@ -333,7 +330,7 @@ export default function AdminProductEdit({ id: productId, isDialog = false, onCl
           <button
             type="submit"
             disabled={saveLoading}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/60 bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-700 shadow-sm transition-colors hover:border-blue-300 hover:bg-blue-50 disabled:opacity-60"
           >
             {saveLoading ? (
               <>

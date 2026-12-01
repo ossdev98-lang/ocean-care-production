@@ -17,14 +17,19 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { api } from '../../utils/api';
 
+// Temporarily disabled; set true to restore Settings and Website Content.
+const ADMIN_SETTINGS_PAGES_ENABLED = false;
+
 const adminNavItems = [
   { name: 'Overview', href: '/admin/dashboard', icon: BarChart3 },
   { name: 'Products', href: '/admin/products', icon: Package },
   { name: 'Categories', href: '/admin/categories', icon: Tags },
   { name: 'Enquiries', href: '/admin/enquiries', icon: Mail },
   { name: 'Certifications', href: '/admin/certificates', icon: Award },
-  { name: 'Website Content', href: '/admin/content', icon: FileText },
-  { name: 'Settings', href: '/admin/settings', icon: Settings },
+  ...(ADMIN_SETTINGS_PAGES_ENABLED ? [
+    { name: 'Website Content', href: '/admin/content', icon: FileText },
+    { name: 'Settings', href: '/admin/settings', icon: Settings },
+  ] : []),
 ];
 
 function getPageName(pathname) {

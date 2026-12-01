@@ -4,6 +4,9 @@ import { api } from '../../utils/api';
 import { PageSkeleton, ErrorState, StatusBadge, Toast } from '../../components/admin/ui/Common';
 import { ArrowLeft, Mail, Phone, Clock, Send } from 'lucide-react';
 
+// Temporarily disabled; set true to restore reply and status management.
+const SHOW_ENQUIRY_MANAGEMENT_CONTROLS = false;
+
 const statusColors = {
   NEW: 'bg-amber-100 text-amber-700 border-amber-100',
   IN_PROGRESS: 'bg-blue-100 text-blue-700 border-blue-100',
@@ -123,12 +126,14 @@ export default function AdminEnquiryDetail() {
                     <StatusBadge status={enquiry.status} className={statusColors[enquiry.status]} />
                   </div>
                 </div>
-                <div className="flex gap-2">
-                  <button onClick={() => handleStatusChange('NEW')} className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${enquiry.status === 'NEW' ? 'bg-amber-100 text-amber-700 border-amber-100' : 'bg-white text-muted-foreground border-white/60 hover:bg-amber-50'}`}>New</button>
-                  <button onClick={() => handleStatusChange('IN_PROGRESS')} className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${enquiry.status === 'IN_PROGRESS' ? 'bg-blue-100 text-blue-700 border-blue-100' : 'bg-white text-muted-foreground border-white/60 hover:bg-blue-50'}`}>In Progress</button>
-                  <button onClick={() => handleStatusChange('REPLIED')} className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${enquiry.status === 'REPLIED' ? 'bg-green-100 text-green-700 border-green-100' : 'bg-white text-muted-foreground border-white/60 hover:bg-green-50'}`}>Replied</button>
-                  <button onClick={() => handleStatusChange('CLOSED')} className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${enquiry.status === 'CLOSED' ? 'bg-gray-100 text-gray-700 border-gray-100' : 'bg-white text-muted-foreground border-white/60 hover:bg-gray-50'}`}>Closed</button>
-                </div>
+                {SHOW_ENQUIRY_MANAGEMENT_CONTROLS && (
+                  <div className="flex gap-2">
+                    <button onClick={() => handleStatusChange('NEW')} className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${enquiry.status === 'NEW' ? 'bg-amber-100 text-amber-700 border-amber-100' : 'bg-white text-muted-foreground border-white/60 hover:bg-amber-50'}`}>New</button>
+                    <button onClick={() => handleStatusChange('IN_PROGRESS')} className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${enquiry.status === 'IN_PROGRESS' ? 'bg-blue-100 text-blue-700 border-blue-100' : 'bg-white text-muted-foreground border-white/60 hover:bg-blue-50'}`}>In Progress</button>
+                    <button onClick={() => handleStatusChange('REPLIED')} className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${enquiry.status === 'REPLIED' ? 'bg-green-100 text-green-700 border-green-100' : 'bg-white text-muted-foreground border-white/60 hover:bg-green-50'}`}>Replied</button>
+                    <button onClick={() => handleStatusChange('CLOSED')} className={`px-3 py-1.5 rounded-md text-xs font-medium border transition-colors ${enquiry.status === 'CLOSED' ? 'bg-gray-100 text-gray-700 border-gray-100' : 'bg-white text-muted-foreground border-white/60 hover:bg-gray-50'}`}>Closed</button>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -190,49 +195,51 @@ export default function AdminEnquiryDetail() {
         </div>
 
         <div className="lg:col-span-4">
-          <div className="rounded-xl border border-white/60 bg-white shadow-sm overflow-hidden">
-            <div className="px-6 py-4">
-              <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Reply to Customer</h2>
-              <form onSubmit={handleReply} className="space-y-4">
-                <div>
-                  <label className="block mb-1 text-sm font-semibold text-foreground">Recipient</label>
-                  <input type="email" value={enquiry.email} readOnly className="w-full rounded-lg border border-white/60 bg-white px-3 py-2.5 text-sm text-foreground shadow-sm disabled:opacity-50" />
-                </div>
-                <div>
-                  <label className="block mb-1 text-sm font-semibold text-foreground">Subject</label>
-                  <input type="text" value={`Re: Enquiry #${enquiry.id}`} readOnly className="w-full rounded-lg border border-white/60 bg-white px-3 py-2.5 text-sm text-foreground shadow-sm disabled:opacity-50" />
-                </div>
-                <div>
-                  <label className="block mb-1 text-sm font-semibold text-foreground">Message</label>
-                  <textarea
-                    value={replyMessage}
-                    onChange={(e) => setReplyMessage(e.target.value)}
-                    rows={6}
-                    placeholder="Type your response here..."
-                    className="w-full rounded-lg border border-white/60 bg-white px-3 py-2.5 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
-                    required
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={replyLoading}
-                  className="w-full py-3 rounded-lg border border-white/60 bg-blue-600 text-white font-semibold shadow-sm hover:bg-blue-700 disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
-                >
-                  {replyLoading ? (
-                    <>
-                      <svg className="h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                      <span>Sending...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Send size={20} strokeWidth={2} />
-                      Send Reply
-                    </>
-                  )}
-                </button>
-              </form>
+          {SHOW_ENQUIRY_MANAGEMENT_CONTROLS && (
+            <div className="rounded-xl border border-white/60 bg-white shadow-sm overflow-hidden">
+              <div className="px-6 py-4">
+                <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Reply to Customer</h2>
+                <form onSubmit={handleReply} className="space-y-4">
+                  <div>
+                    <label className="block mb-1 text-sm font-semibold text-foreground">Recipient</label>
+                    <input type="email" value={enquiry.email} readOnly className="w-full rounded-lg border border-white/60 bg-white px-3 py-2.5 text-sm text-foreground shadow-sm disabled:opacity-50" />
+                  </div>
+                  <div>
+                    <label className="block mb-1 text-sm font-semibold text-foreground">Subject</label>
+                    <input type="text" value={`Re: Enquiry #${enquiry.id}`} readOnly className="w-full rounded-lg border border-white/60 bg-white px-3 py-2.5 text-sm text-foreground shadow-sm disabled:opacity-50" />
+                  </div>
+                  <div>
+                    <label className="block mb-1 text-sm font-semibold text-foreground">Message</label>
+                    <textarea
+                      value={replyMessage}
+                      onChange={(e) => setReplyMessage(e.target.value)}
+                      rows={6}
+                      placeholder="Type your response here..."
+                      className="w-full rounded-lg border border-white/60 bg-white px-3 py-2.5 text-sm text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+                      required
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={replyLoading}
+                    className="w-full py-3 rounded-lg border border-white/60 bg-blue-600 text-white font-semibold shadow-sm hover:bg-blue-700 disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
+                  >
+                    {replyLoading ? (
+                      <>
+                        <svg className="h-5 w-5 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                        <span>Sending...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send size={20} strokeWidth={2} />
+                        Send Reply
+                      </>
+                    )}
+                  </button>
+                </form>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="mt-6 rounded-xl border border-white/60 bg-white shadow-sm p-6">
             <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-4">Customer Contact</h2>

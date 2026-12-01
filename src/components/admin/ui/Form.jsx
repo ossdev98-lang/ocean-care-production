@@ -107,7 +107,7 @@ export function FormSwitch({ id, name, checked, onChange, label, disabled, class
         checked={checked === true}
         onChange={onChange}
         disabled={disabled}
-        className="peer h-5 w-5 shrink-0 rounded-full border-white/60 bg-transparent focus:ring-0 focus-visible:outline-none after:absolute after:left-[2px] after:top-[2px] after:rounded-full after:h-4 after:w-4 after:border-white after:bg-current after:transition-all after:peer-checked:right-1 after:peer-checked:translate-x-full after:peer-checked:bg-white disabled:peer-cursor-not-allowed disabled:peer-opacity-50"
+        className="h-4 w-4 shrink-0 rounded border-slate-300 accent-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
       />
       <label className="text-sm font-medium text-foreground cursor-pointer" htmlFor={id || name}>
         {label}

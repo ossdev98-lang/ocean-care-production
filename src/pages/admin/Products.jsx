@@ -243,7 +243,7 @@ export default function AdminProducts() {
         isOpen={Boolean(productModal)}
         title={productModal === 'edit' ? 'Edit Product' : 'Add Product'}
         onClose={closeProductModal}
-        className="max-w-5xl"
+        className="max-w-5xl admin-modal-scrollbar-hidden"
       >
         {productModal === 'edit' ? (
           <AdminProductEdit

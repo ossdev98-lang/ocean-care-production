@@ -113,7 +113,7 @@ export function ErrorState({ title, message, onRetry, retryLabel = 'Try Again' }
       <h3 className="text-lg font-semibold text-foreground">{title}</h3>
       <p className="mt-2 text-sm text-muted-foreground max-w-md">{message}</p>
       {onRetry && (
-        <button className="mt-6 inline-flex items-center gap-2 rounded-md border border-red-600 bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 transition-colors" onClick={onRetry}>
+        <button className="mt-6 inline-flex items-center gap-2 rounded-md border border-blue-600 bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors" onClick={onRetry}>
           {retryLabel}
         </button>
       )}

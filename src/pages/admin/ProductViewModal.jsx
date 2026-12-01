@@ -126,7 +126,10 @@ export default function ProductViewModal({ productId, isOpen, onClose }) {
                 )}
               </div>
 
-              <h2 className="text-2xl font-bold leading-tight text-slate-900">{product.name}</h2>
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="text-2xl font-bold leading-tight text-slate-900">ID #{product.id}</span>
+                <h2 className="text-2xl font-bold leading-tight text-slate-900">{product.name}</h2>
+              </div>
               <p className="mt-2 text-sm leading-6 text-slate-500">{product.short_description || 'No short description provided.'}</p>
 
               <div className="mt-5 grid grid-cols-2 gap-3">
@@ -135,16 +138,8 @@ export default function ProductViewModal({ productId, isOpen, onClose }) {
                   <span className="mt-1 block text-sm font-semibold text-slate-700">{product.category_name || 'Not assigned'}</span>
                 </div>
                 <div className="rounded-lg border border-slate-100 p-3">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Catalogue Page</span>
-                  <span className="mt-1 block text-sm font-semibold text-slate-700">{product.source_page || 'Not specified'}</span>
-                </div>
-                <div className="rounded-lg border border-slate-100 p-3">
                   <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Sort Order</span>
                   <span className="mt-1 block text-sm font-semibold text-slate-700">{product.sort_order ?? 0}</span>
-                </div>
-                <div className="rounded-lg border border-slate-100 p-3">
-                  <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Product ID</span>
-                  <span className="mt-1 block text-sm font-semibold text-slate-700">#{product.id}</span>
                 </div>
               </div>
 
@@ -152,16 +147,17 @@ export default function ProductViewModal({ productId, isOpen, onClose }) {
                 <span className="text-xs font-semibold text-slate-400">URL Slug:</span>
                 <span className="ml-2 break-all text-xs text-slate-600">{product.slug}</span>
               </div>
+              <div className="mt-4">
+                <DetailSection icon={Info} title="Full Description">
+                  <p className="whitespace-pre-wrap text-sm leading-6 text-slate-600">
+                    {product.full_description || 'Not specified'}
+                  </p>
+                </DetailSection>
+              </div>
             </div>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <DetailSection icon={Info} title="Full Description">
-              <p className="whitespace-pre-wrap text-sm leading-6 text-slate-600">
-                {product.full_description || 'Not specified'}
-              </p>
-            </DetailSection>
-
             <DetailSection icon={Package} title="Key Features">
               <ListItems items={product.features} />
             </DetailSection>

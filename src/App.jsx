@@ -20,6 +20,9 @@ import AdminSettings from './pages/admin/Settings';
 import AdminProfile from './pages/admin/Profile';
 import { AuthProvider } from './contexts/AuthContext';
 
+// Temporarily disabled; set true to restore the Settings and Website Content pages.
+const ADMIN_SETTINGS_PAGES_ENABLED = false;
+
 function AdminProductEditRedirect() {
   const { id } = useParams();
   return <Navigate to="/admin/products" replace state={{ editProductId: id }} />;
@@ -50,8 +53,8 @@ function App() {
               <Route path="/admin/enquiries" element={<AdminEnquiries />} />
               <Route path="/admin/enquiries/:id" element={<AdminEnquiryDetail />} />
               <Route path="/admin/certificates" element={<AdminCertificates />} />
-              <Route path="/admin/content" element={<AdminSettings />} />
-              <Route path="/admin/settings" element={<AdminSettings />} />
+              <Route path="/admin/content" element={ADMIN_SETTINGS_PAGES_ENABLED ? <AdminSettings /> : <Navigate to="/admin/dashboard" replace />} />
+              <Route path="/admin/settings" element={ADMIN_SETTINGS_PAGES_ENABLED ? <AdminSettings /> : <Navigate to="/admin/dashboard" replace />} />
               <Route path="/admin/profile" element={<AdminProfile />} />
             </Route>
           </Routes>

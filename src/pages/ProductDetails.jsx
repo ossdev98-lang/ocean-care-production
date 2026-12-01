@@ -1,6 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
 import {
-  Mail, FileText, Clock, Info, AlertTriangle, Shield,
+  Mail, FileText, Clock, Info, AlertTriangle, Shield, ArrowRight,
 } from 'lucide-react';
 import WhatsAppIcon from '../components/common/WhatsAppIcon';
 import { categories } from '../data/categories';
@@ -8,12 +8,13 @@ import { companyInfo } from '../data/certificates';
 import GlassCard from '../components/common/GlassCard';
 import SectionReveal from '../components/common/SectionReveal';
 import WhatsAppButton from '../components/common/WhatsAppButton';
-import { useProductBySlug } from '../hooks/useApi';
+import { useProductBySlug, useProducts } from '../hooks/useApi';
 import { assetUrl } from '../utils/api';
 
 export default function ProductDetails() {
   const { id } = useParams();
   const { data: product, loading, error } = useProductBySlug(id);
+  const { data: productsData, error: relatedProductsError } = useProducts({ limit: 100, status: 'published' });
   const categoryObj = categories.find(
     (c) => c.id === product?.category || c.slug === product?.category
   );
@@ -52,6 +53,17 @@ export default function ProductDetails() {
   );
 
   const categoryLabel = categoryObj?.name || product.category_name || product.category || '';
+  const relatedProducts = (productsData?.products || [])
+    .filter((item) => {
+      if (String(item.id) === String(product.id)) return false;
+      if (product.category_id && item.category_id) {
+        return String(item.category_id) === String(product.category_id);
+      }
+      const currentCategory = product.category_slug || product.category;
+      const itemCategory = item.category_slug || item.category;
+      return currentCategory && itemCategory === currentCategory;
+    })
+    .slice(0, 4);
 
   return (
     <div className="min-h-screen bg-bg">
@@ -110,7 +122,7 @@ export default function ProductDetails() {
                       href={`https://wa.me/${companyInfo.whatsappNumber}?text=${whatsappMsg}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 bg-cyan-primary text-white py-4 px-6 rounded-2xl font-semibold flex items-center justify-center gap-2 smooth-transition hover:bg-[#0ea5e2] hover:shadow-cyan-glow"
+                      className="product-detail-whatsapp flex-1 py-4 px-6 rounded-2xl font-semibold flex items-center justify-center gap-2 smooth-transition hover:shadow-cyan-glow"
                     >
                       <WhatsAppIcon size={20} strokeWidth={2} />
                       WhatsApp Enquiry
@@ -214,6 +226,66 @@ export default function ProductDetails() {
           </div>
         </div>
       </section>
+      {relatedProducts.length > 0 && (
+        <section className="catalog-section section-block">
+          <div className="container-max">
+            <div className="section-heading-row">
+              <div>
+                <p className="eyebrow">YOU MAY ALSO LIKE</p>
+                <h2>Related products</h2>
+              </div>
+              <Link className="text-link" to="/products">
+                Browse all products <ArrowRight size={16} />
+              </Link>
+            </div>
+            <div className="catalog-product-grid">
+              {relatedProducts.map((item, index) => {
+                const imageUrl = item.images?.find((image) => image.is_main)?.image_url
+                  || item.images?.[0]?.image_url
+                  || item.main_image
+                  || '/assets/products/placeholder.webp';
+                return (
+                  <article className="catalog-product-card" key={item.id} style={{ '--card-index': index }}>
+                    <Link to={`/products/${item.slug}`} className="catalog-product-image" aria-label={`View ${item.name}`}>
+                      <img src={assetUrl(imageUrl)} alt={item.name} loading="lazy" />
+                      <span className="catalog-product-category">{item.category_name || item.category || ''}</span>
+                    </Link>
+                    <div className="catalog-product-content">
+                      <Link to={`/products/${item.slug}`} className="catalog-product-name">
+                        {item.name}
+                      </Link>
+                      <p className="catalog-product-description">{item.short_description || ''}</p>
+                      <div className="catalog-product-actions">
+                        <Link to={`/products/${item.slug}`} className="catalog-details-link">
+                          View details <ArrowRight size={15} strokeWidth={2} />
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const message = encodeURIComponent(
+                              `Hello A & H MEDICARE, I am interested in ${item.name}. Please share product details, availability and quotation.`
+                            );
+                            window.open(`https://wa.me/${companyInfo.whatsappNumber}?text=${message}`, '_blank');
+                          }}
+                          className="catalog-enquire-button"
+                        >
+                          <WhatsAppIcon size={14} strokeWidth={2} />
+                          Enquire
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+      {relatedProductsError && (
+        <p className="container-max py-4 text-sm text-text-secondary" role="status">
+          Related products could not be loaded.
+        </p>
+      )}
     </div>
   );
 }

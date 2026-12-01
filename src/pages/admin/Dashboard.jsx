@@ -3,7 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../../utils/api';
 import { PageSkeleton, ErrorState, EmptyState, StatCard, StatusBadge } from '../../components/admin/ui/Common';
 import { DataTable } from '../../components/admin/ui/DataTable';
-import { Plus, RefreshCw, ChevronRight, Award, Package, Mail } from 'lucide-react';
+import { Plus, RefreshCw, ChevronRight, Award, Package, Mail, Tags } from 'lucide-react';
+
+// Temporarily disabled; set true to restore the status panel.
+const SHOW_DASHBOARD_ENQUIRY_STATUS = false;
+// Temporarily disabled; set true to restore the Recent Enquiries Status column.
+const SHOW_ENQUIRY_STATUS_COLUMN = false;
 
 const ICON_MAP = {
   Box: <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4h16v16H4z" /></svg>,
@@ -68,7 +73,7 @@ export default function AdminDashboard() {
     { title: 'Total Products', value: stats.totalProducts ?? 0, icon: ICON_MAP.Box, color: 'blue', subtitle: 'Catalogue items' },
     { title: 'Published', value: stats.publishedProducts ?? 0, icon: ICON_MAP.CheckCircle, color: 'green', subtitle: 'Live on website' },
     { title: 'Total Enquiries', value: stats.totalEnquiries ?? 0, icon: ICON_MAP.Users, color: 'blue', subtitle: 'Customer messages' },
-    { title: 'New Enquiries', value: stats.newEnquiries ?? 0, icon: ICON_MAP.Mail, color: 'cyan', subtitle: 'Awaiting response' },
+    { title: 'Total Categories', value: stats.totalCategories ?? 0, icon: <Tags size={24} strokeWidth={2} />, color: 'cyan', subtitle: 'Product categories' },
   ];
 
   const quickActions = [
@@ -135,7 +140,9 @@ export default function AdminDashboard() {
                   { key: 'customer_name', label: 'Customer', render: (r) => r.customer_name || '—' },
                   { key: 'email', label: 'Email', render: (r) => r.email || '—' },
                   { key: 'interested_product', label: 'Product', render: (r) => r.interested_product || 'General' },
-                  { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} /> },
+                  ...(SHOW_ENQUIRY_STATUS_COLUMN ? [
+                    { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} /> },
+                  ] : []),
                   { key: 'created_at', label: 'Date', render: (r) => formatDate(r.created_at) },
                 ]}
                 data={recentEnquiries.slice(0, 10)}
@@ -167,7 +174,7 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 gap-8">
         <section className="rounded-xl border border-white/60 bg-white shadow-sm p-6">
           <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">Enquiry Activity</h2>
           <p className="mt-1 text-xs text-muted-foreground">Daily enquiries over the last 30 days</p>
@@ -182,25 +189,27 @@ export default function AdminDashboard() {
             </div>
           </div>
         </section>
-        <section className="rounded-xl border border-white/60 bg-white shadow-sm p-6">
-          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">Enquiry Status</h2>
-          <div className="mt-5 space-y-4">
-            {['NEW', 'IN_PROGRESS', 'REPLIED', 'CLOSED'].map((status) => {
-              const count = Number(statusChart.find((item) => item.status === status)?.count || 0);
-              return (
-                <div key={status}>
-                  <div className="mb-1 flex justify-between text-xs">
-                    <span className="text-muted-foreground">{status.replace('_', ' ')}</span>
-                    <span className="font-medium text-foreground">{count} · {statusTotal ? Math.round((count / statusTotal) * 100) : 0}%</span>
+        {SHOW_DASHBOARD_ENQUIRY_STATUS && (
+          <section className="rounded-xl border border-white/60 bg-white shadow-sm p-6">
+            <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">Enquiry Status</h2>
+            <div className="mt-5 space-y-4">
+              {['NEW', 'IN_PROGRESS', 'REPLIED', 'CLOSED'].map((status) => {
+                const count = Number(statusChart.find((item) => item.status === status)?.count || 0);
+                return (
+                  <div key={status}>
+                    <div className="mb-1 flex justify-between text-xs">
+                      <span className="text-muted-foreground">{status.replace('_', ' ')}</span>
+                      <span className="font-medium text-foreground">{count} · {statusTotal ? Math.round((count / statusTotal) * 100) : 0}%</span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-full rounded-full bg-blue-500" style={{ width: `${statusTotal ? (count / statusTotal) * 100 : 0}%` }} />
+                    </div>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                    <div className="h-full rounded-full bg-blue-500" style={{ width: `${statusTotal ? (count / statusTotal) * 100 : 0}%` }} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+                );
+              })}
+            </div>
+          </section>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">

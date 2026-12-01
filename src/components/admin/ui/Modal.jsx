@@ -23,7 +23,7 @@ export function Modal({ isOpen, title, onClose, children, className = '' }) {
   return createPortal(
     (
       <div
-        className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5"
+        className="admin-modal-overlay fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
@@ -36,6 +36,7 @@ export function Modal({ isOpen, title, onClose, children, className = '' }) {
         />
         <div
           className={`relative z-10 max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-xl ${className}`}
+          tabIndex={0}
         >
           <div className="rounded-xl border border-white/60 bg-white p-5 shadow-2xl sm:p-6">
             <div className="mb-6 flex items-center justify-between">

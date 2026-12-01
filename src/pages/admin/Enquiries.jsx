@@ -1,8 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { api } from '../../utils/api';
 import { PageSkeleton, ErrorState, StatusBadge, DataTable, Toast } from '../../components/admin/ui/Common';
 import { Search, RefreshCw } from 'lucide-react';
+
+// Temporarily disabled; set true to restore the status filter.
+const SHOW_ENQUIRY_STATUS_FILTER = false;
+// Temporarily disabled; set true to restore the Status column.
+const SHOW_ENQUIRY_STATUS_COLUMN = false;
 
 const statusColors = {
   NEW: 'bg-amber-100 text-amber-700 border-amber-100',
@@ -12,15 +17,11 @@ const statusColors = {
 };
 
 export default function AdminEnquiries() {
-  const [searchParams] = useSearchParams();
-  const initialStatus = ['NEW', 'IN_PROGRESS', 'REPLIED', 'CLOSED'].includes(searchParams.get('status'))
-    ? searchParams.get('status')
-    : 'all';
   const [enquiries, setEnquiries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, totalPages: 0 });
-  const [filters, setFilters] = useState({ search: '', status: initialStatus, date_from: '', date_to: '' });
+  const [filters, setFilters] = useState({ search: '', status: 'all', date_from: '', date_to: '' });
   const [toast, setToast] = useState({ open: false, type: 'success', title: '', description: '' });
 
   const loadEnquiries = useCallback(async () => {
@@ -100,37 +101,46 @@ export default function AdminEnquiries() {
 
       <div className="rounded-xl border border-white/60 bg-white shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-white/30">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-4">
-            <div className="relative">
-              <Search size={16} strokeWidth={2} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <input
-                type="text"
-                placeholder="Search customer name, email, or company..."
-                value={filters.search}
-                onChange={(e) => handleSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-white/60 bg-white text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
-              />
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-4">
+            <div className={`grid gap-1 text-xs text-muted-foreground ${SHOW_ENQUIRY_STATUS_FILTER ? 'xl:col-span-3' : 'xl:col-span-4'}`}>
+              <label htmlFor="enquiry-search">Search customer</label>
+              <div className="relative">
+                <Search size={16} strokeWidth={2} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  id="enquiry-search"
+                  type="text"
+                  placeholder="Name, email, or company..."
+                  value={filters.search}
+                  onChange={(e) => handleSearch(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-white/60 bg-white text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+                />
+              </div>
             </div>
-            <select
-              value={filters.status}
-              onChange={(e) => handleStatusChange(e.target.value)}
-              className="w-full pl-4 pr-4 py-2.5 rounded-lg border border-white/60 bg-white text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
-            >
-              <option value="all">All Status</option>
-              <option value="NEW">New</option>
-              <option value="IN_PROGRESS">In Progress</option>
-              <option value="REPLIED">Replied</option>
-              <option value="CLOSED">Closed</option>
-            </select>
-            <label className="grid gap-1 text-xs text-muted-foreground">
+            {SHOW_ENQUIRY_STATUS_FILTER && (
+              <label className="grid gap-1 text-xs text-muted-foreground xl:col-span-2">
+                Status
+                <select
+                  value={filters.status}
+                  onChange={(e) => handleStatusChange(e.target.value)}
+                  className="w-full pl-4 pr-4 py-2.5 rounded-lg border border-white/60 bg-white text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
+                >
+                  <option value="all">All Status</option>
+                  <option value="NEW">New</option>
+                  <option value="IN_PROGRESS">In Progress</option>
+                  <option value="REPLIED">Replied</option>
+                  <option value="CLOSED">Closed</option>
+                </select>
+              </label>
+            )}
+            <label className="grid gap-1 text-xs text-muted-foreground xl:col-span-2">
               From
               <input type="date" value={filters.date_from} onChange={(e) => handleDateChange('date_from', e.target.value)} className="w-full rounded-lg border border-white/60 bg-white px-3 py-2 text-sm text-foreground" />
             </label>
-            <label className="grid gap-1 text-xs text-muted-foreground">
+            <label className="grid gap-1 text-xs text-muted-foreground xl:col-span-2">
               To
               <input type="date" value={filters.date_to} onChange={(e) => handleDateChange('date_to', e.target.value)} className="w-full rounded-lg border border-white/60 bg-white px-3 py-2 text-sm text-foreground" />
             </label>
-            <label className="grid gap-1 text-xs text-muted-foreground">
+            <label className="grid gap-1 text-xs text-muted-foreground xl:col-span-2">
               Per page
               <select value={pagination.limit} onChange={(e) => handlePageSizeChange(e.target.value)} className="w-full rounded-lg border border-white/60 bg-white px-3 py-2 text-sm text-foreground">
                 {[10, 20, 50].map((size) => <option key={size} value={size}>{size}</option>)}
@@ -140,7 +150,7 @@ export default function AdminEnquiries() {
               type="button"
               onClick={loadEnquiries}
               aria-label="Refresh enquiries"
-              className="self-end px-4 py-2.5 rounded-lg border border-white/60 bg-blue-600 text-white text-sm font-medium shadow-sm hover:bg-blue-700 transition-colors"
+              className={`flex min-h-[42px] w-full items-center justify-center self-end rounded-lg border border-white/60 bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-blue-700 transition-colors ${SHOW_ENQUIRY_STATUS_FILTER ? 'xl:col-span-1' : 'xl:col-span-2'}`}
             >
               <RefreshCw size={16} strokeWidth={2} />
             </button>
@@ -161,7 +171,9 @@ export default function AdminEnquiries() {
               { key: 'email', label: 'Email', render: (r) => <a href={`mailto:${r.email}`} className="text-sm text-blue-600 hover:underline">{r.email || '—'}</a> },
               { key: 'phone', label: 'Phone', render: (r) => r.phone || '—' },
               { key: 'interested_product', label: 'Product', render: (r) => r.interested_product || 'General Enquiry' },
-              { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} className={statusColors[r.status]} /> },
+              ...(SHOW_ENQUIRY_STATUS_COLUMN ? [
+                { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} className={statusColors[r.status]} /> },
+              ] : []),
               { key: 'created_at', label: 'Received', render: (r) => new Date(r.created_at).toLocaleDateString('en-IN') },
             ]}
             data={enquiries}
