@@ -86,9 +86,6 @@ export default function ProductDetails() {
                     className="w-full h-full object-cover"
                     loading="lazy"
                   />
-                  <div className="absolute top-4 right-4 bg-white/90 backdrop-blur px-3 py-1.5 rounded-lg text-[10px] font-bold text-cyan-primary uppercase tracking-wider border border-cyan-primary/30">
-                    Page {product.source_page || '—'}
-                  </div>
                 </div>
                 <p className="text-[11px] text-text-secondary text-center uppercase tracking-widest font-medium">
                   Original Ocean Care product packaging - Catalogue Page {product.source_page || '—'}
