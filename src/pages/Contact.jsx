@@ -253,20 +253,20 @@ export default function Contact() {
                   <div className="order-2 lg:order-2">
                     <div className="relative h-[400px] rounded-2xl overflow-hidden border border-white/60 shadow-soft">
                       <iframe
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3696.263690583312!2d75.85387221479067!3d22.719641284860553!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3962c7c6e8e4e4e5%3A0x8e4e4e4e4e4e4e4e!2sA%20%26%20H%20MEDICARE!5e0!3m2!1sen!2sin!4v1234567890"
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3678.5818268868898!2d75.90724747625708!3d22.780895179344817!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39631d589dd861e1%3A0x4eb7a23a56e97d91!2sA%20%26%20H%20Medicare!5e0!3m2!1sen!2sin!4v1796134871719!5m2!1sen!2sin"
                         width="100%"
                         height="100%"
                         style={{ border: 0 }}
                         allowFullScreen=""
                         loading="lazy"
-                        referrerPolicy="no-referrer-when-downgrade"
+                        referrerPolicy="strict-origin-when-cross-origin"
                       />
                       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-navy-deep/90 to-transparent p-4 text-white text-sm">
                         A & H MEDICARE - Plot No 75/2, First Floor SK Compound, Lasudia Mori, Dewas Naka, Indore - 452010
                       </div>
                     </div>
                     <p className="mt-4 text-[12px] text-text-secondary">
-                      Map location is approximate. Please verify the exact address before visiting.
+                      View the A &amp; H Medicare location in Google Maps.
                     </p>
                   </div>
                   <div className="order-1 lg:order-1">
