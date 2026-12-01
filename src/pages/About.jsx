@@ -49,9 +49,8 @@ export default function About() {
     <div className="min-h-screen bg-bg">
       <WhatsAppButton />
 
-      <section className="bg-gradient-to-br from-navy-primary to-navy-deep py-20 lg:py-28 relative overflow-hidden">
+      <section className="site-page-hero relative overflow-hidden">
         <div aria-hidden="true" className="absolute -right-24 -top-20 h-96 w-96 rounded-full bg-cyan-primary/15 blur-3xl" />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-navy-deep/80 to-navy-primary/60" />
         <div className="relative z-10 container-max px-4 sm:px-6 lg:px-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}

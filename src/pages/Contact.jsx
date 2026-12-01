@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Mail, Phone, MapPin, Send, AlertCircle, CheckCircle,
-  Building2, Clock,
+  Building2,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { useSettings } from '../hooks/useApi';
 import WhatsAppIcon from '../components/common/WhatsAppIcon';
 import WhatsAppButton from '../components/common/WhatsAppButton';
 import GlassCard from '../components/common/GlassCard';
 import SectionReveal from '../components/common/SectionReveal';
+import { api } from '../utils/api';
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -35,8 +35,6 @@ export default function Contact() {
   const email = getSetting('email', 'aandhmedicare@gmail.com');
   const whatsapp = getSetting('whatsapp', '+91 9111221331');
   const address = getSetting('address', 'PLOT NO 75/2, FIRST FLOOR SK COMPOUND, LASUDIA MORI, DEWAS NAKA, INDORE – 452010, MADHYA PRADESH, INDIA.');
-  const businessHours = getSetting('business_hours', 'Mon - Sat: 10:00 AM to 6:00 PM IST');
-
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -92,82 +90,81 @@ export default function Contact() {
         </div>
       ) : (
         <>
-          <section className="py-20 bg-white">
+          <section className="page-header site-page-hero">
             <div className="container-max px-4 sm:px-6 lg:px-8">
-              <div className="lg:grid-cols-2 gap-16">
-                <div className="lg:col-span-1">
-                  <SectionReveal>
-                    <div className="space-y-8">
-                      <div>
-                        <h2 className="text-3xl font-bold text-navy-deep mb-4">Contact Us</h2>
-                        <p className="text-text-secondary leading-relaxed">
-                          Have questions about Ocean Care products? Reach out to our team for product enquiries, 
-                          quotations, or business partnership opportunities.
-                        </p>
-                      </div>
+              <p className="eyebrow"><span className="eyebrow-mark" />A &amp; H MEDICARE <span className="eyebrow-divider">·</span> INDORE</p>
+              <h1>Contact Us</h1>
+              <p>Talk to our team about Ocean Care products, quotations or business enquiries.</p>
+            </div>
+          </section>
 
-                      <div className="space-y-6">
+          <section className="bg-white py-10 lg:py-12">
+            <div className="container-max px-4 sm:px-6 lg:px-8">
+              <div className="grid items-start gap-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-9">
+                <div>
+                  <SectionReveal>
+                    <div>
+                      <h2 className="mb-2 text-xl font-bold text-navy-deep">Contact information</h2>
+                      <p className="mb-4 max-w-xl text-[15px] leading-relaxed text-text-secondary">
+                        Have questions about Ocean Care products? Reach out to our team for product enquiries, quotations, or business partnerships.
+                      </p>
+                      <div className="space-y-2">
                         <ContactInfoCard
-                          icon={<MapPin size={20} strokeWidth={2} />}
+                          icon={<MapPin size={17} strokeWidth={2} />}
                           title="Company Address"
                           value={address}
                         />
                         <ContactInfoCard
-                          icon={<Phone size={20} strokeWidth={2} />}
+                          icon={<Phone size={17} strokeWidth={2} />}
                           title="Customer Care"
                           value={phone}
                           href={`tel:${phone.replace(/\D/g, '')}`}
                         />
                         <ContactInfoCard
-                          icon={<Mail size={20} strokeWidth={2} />}
+                          icon={<Mail size={17} strokeWidth={2} />}
                           title="Official Email"
                           value={email}
                           href={`mailto:${email}`}
                         />
                         <ContactInfoCard
-                          icon={<WhatsAppIcon size={20} strokeWidth={2} />}
+                          icon={<WhatsAppIcon size={17} strokeWidth={2} />}
                           title="WhatsApp Enquiry"
                           value={whatsapp}
                           href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`}
                           external
-                        />
-                        <ContactInfoCard
-                          icon={<Clock size={20} strokeWidth={2} />}
-                          title="Business Hours"
-                          value={businessHours}
                         />
                       </div>
                     </div>
                   </SectionReveal>
 
                   <SectionReveal delay={0.1}>
-                    <GlassCard padding="p-8">
-                      <h3 className="text-lg font-bold text-navy-deep mb-4">Send WhatsApp Message</h3>
-                      <p className="text-text-secondary text-sm mb-6">
+                    <GlassCard hoverable={false} padding="p-4">
+                      <h3 className="mb-1 text-base font-bold text-navy-deep">Send WhatsApp Message</h3>
+                      <p className="mb-3 text-sm text-text-secondary">
                         Quickly enquire about any product via WhatsApp.
                       </p>
                       <a
                         href={`https://wa.me/${whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent('Hello A & H MEDICARE, I am interested in your Ocean Care products. Please share product details and quotation.')}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full py-4 bg-cyan-primary text-navy-deep text-center rounded-xl font-semibold smooth-transition hover:bg-[#0ea5e2] hover:shadow-cyan-glow flex items-center justify-center gap-2"
+                        className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#20c968] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#16b85a]"
                       >
-                        <WhatsAppIcon size={20} strokeWidth={2} />
+                        <WhatsAppIcon size={16} strokeWidth={2} />
                         Message on WhatsApp
                       </a>
                     </GlassCard>
                   </SectionReveal>
                 </div>
 
-                <div className="lg:col-span-1">
+                <div>
                   <SectionReveal delay={0.1}>
-                    <GlassCard padding="p-0">
-                      <div className="p-8 lg:p-12">
-                        <h2 className="text-2xl font-bold text-navy-deep mb-8">Send us a message</h2>
-                        <form onSubmit={handleSubmit} className="space-y-5">
-                          <div className="grid md:grid-cols-2 gap-5">
+                    <GlassCard hoverable={false} padding="p-0" className="!rounded-xl">
+                      <div className="p-4 sm:p-5">
+                        <h2 className="mb-4 text-xl font-bold text-navy-deep">Send us a message</h2>
+                        <form onSubmit={handleSubmit} className="space-y-3">
+                          <div className="grid gap-3 sm:grid-cols-2">
                             <FormField
-                              label="Full Name"
+                              label="Full Name *"
                               name="fullName"
                               type="text"
                               value={formData.fullName}
@@ -184,9 +181,9 @@ export default function Contact() {
                               placeholder="ABC Healthcare (optional)"
                             />
                           </div>
-                          <div className="grid md:grid-cols-2 gap-5">
+                          <div className="grid gap-3 sm:grid-cols-2">
                             <FormField
-                              label="Email"
+                              label="Email *"
                               name="email"
                               type="email"
                               value={formData.email}
@@ -195,7 +192,7 @@ export default function Contact() {
                               placeholder="john@example.com"
                             />
                             <FormField
-                              label="Mobile Number"
+                              label="Mobile Number *"
                               name="mobileNumber"
                               type="tel"
                               value={formData.mobileNumber}
@@ -205,7 +202,7 @@ export default function Contact() {
                             />
                           </div>
                           <FormField
-                            label="Interested Product"
+                            label="Interested Product (optional)"
                             name="interestedProduct"
                             type="text"
                             value={formData.interestedProduct}
@@ -213,19 +210,19 @@ export default function Contact() {
                             placeholder="e.g. Nebulizer, Gloves, Bandages"
                           />
                           <FormField
-                            label="Message"
+                            label="Message *"
                             name="message"
                             type="textarea"
                             value={formData.message}
                             onChange={handleChange}
                             error={errors.message}
                             placeholder="Tell us about your requirements..."
-                            rows={4}
+                            rows={3}
                           />
                           <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="w-full py-4 bg-navy-primary text-white font-semibold rounded-xl smooth-transition hover:bg-navy-deep hover:shadow-cyan-glow disabled:opacity-60 flex items-center justify-center gap-2"
+                            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#eaf2ed] py-2.5 text-xs font-semibold text-navy-deep transition-colors hover:bg-[#dce9e0] disabled:opacity-60"
                           >
                             {isSubmitting ? (
                               <>
@@ -238,7 +235,7 @@ export default function Contact() {
                             ) : (
                               'Send Message'
                             )}
-                            <Send size={20} strokeWidth={2} />
+                            <Send size={15} strokeWidth={2} />
                           </button>
                         </form>
                       </div>
@@ -252,7 +249,7 @@ export default function Contact() {
           <section className="py-20 bg-soft-blue">
             <div className="container-max px-4 sm:px-6 lg:px-8">
               <SectionReveal>
-                <div className="lg:grid-cols-2 gap-12">
+                <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
                   <div className="order-2 lg:order-2">
                     <div className="relative h-[400px] rounded-2xl overflow-hidden border border-white/60 shadow-soft">
                       <iframe
@@ -338,27 +335,25 @@ export default function Contact() {
   );
 }
 
-import { api } from '../utils/api';
-
 function ContactInfoCard({ icon, title, value, href, external }) {
   return (
-    <div className="flex items-start gap-4 p-4 rounded-xl bg-white/50 border border-white/60 hover:border-cyan-primary/50 smooth-transition">
-      <div className="w-10 h-10 rounded-lg bg-cyan-primary/10 flex items-center justify-center text-cyan-primary shrink-0">
+    <div className="flex items-start gap-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 hover:border-cyan-primary/50 smooth-transition">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-cyan-primary/10 text-cyan-primary">
         {icon}
       </div>
-      <div>
-        <p className="text-[11px] text-text-secondary uppercase tracking-widest font-semibold">{title}</p>
+      <div className="min-w-0 pt-0.5">
+        <p className="text-[10px] text-text-secondary uppercase tracking-widest font-semibold">{title}</p>
         {href ? (
           <a
             href={href}
             target={external ? '_blank' : undefined}
             rel={external ? 'noopener noreferrer' : undefined}
-            className="text-navy-primary font-semibold hover:text-cyan-primary smooth-transition"
+            className="break-words text-xs leading-5 text-navy-primary font-semibold hover:text-cyan-primary smooth-transition"
           >
             {value}
           </a>
         ) : (
-          <p className="text-navy-primary font-semibold">{value}</p>
+          <p className="break-words text-xs leading-5 text-navy-primary font-semibold">{value}</p>
         )}
       </div>
     </div>
@@ -367,29 +362,30 @@ function ContactInfoCard({ icon, title, value, href, external }) {
 
 function FormField({ label, name, type, value, onChange, error, placeholder, rows }) {
   return (
-    <div className="space-y-2">
-      <label className="text-sm font-medium text-navy-deep block">{label}</label>
+    <div className="space-y-1">
+      <label htmlFor={name} className="block text-xs font-medium text-navy-deep">{label}</label>
       {rows ? (
         <textarea
+          id={name}
           name={name}
-          type={type}
           value={value}
           onChange={onChange}
           placeholder={placeholder}
           rows={rows}
-          className={`w-full px-4 py-3 rounded-xl border ${error ? 'border-red-500' : 'border-navy-primary/20'} bg-white focus:ring-2 focus:ring-cyan-primary focus:border-transparent outline-none text-navy-deep`}
+          className={`w-full rounded-lg border px-3 py-2 text-sm ${error ? 'border-red-500' : 'border-navy-primary/20'} bg-white focus:ring-2 focus:ring-cyan-primary focus:border-transparent outline-none text-navy-deep`}
         />
       ) : (
         <input
+          id={name}
           name={name}
           type={type}
           value={value}
           onChange={onChange}
           placeholder={placeholder}
-          className={`w-full px-4 py-3 rounded-xl border ${error ? 'border-red-500' : 'border-navy-primary/20'} bg-white focus:ring-2 focus:ring-cyan-primary focus:border-transparent outline-none text-navy-deep`}
+          className={`w-full rounded-lg border px-3 py-2 text-sm ${error ? 'border-red-500' : 'border-navy-primary/20'} bg-white focus:ring-2 focus:ring-cyan-primary focus:border-transparent outline-none text-navy-deep`}
         />
       )}
-      {error && <p className="text-xs text-red-500">{error}</p>}
+      {error && <p className="text-[10px] text-red-500">{error}</p>}
     </div>
   );
 }

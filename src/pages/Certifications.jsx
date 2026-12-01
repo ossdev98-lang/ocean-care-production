@@ -24,9 +24,7 @@ export default function Certifications() {
     <div className="min-h-screen bg-bg">
       <WhatsAppButton />
 
-      <section className="relative overflow-hidden bg-navy-deep py-20 lg:py-24">
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-navy-deep to-navy-primary/80" />
-        <div aria-hidden="true" className="pointer-events-none absolute left-1/4 top-0 h-full w-full bg-navy-primary/30" />
+      <section className="site-page-hero relative overflow-hidden">
         <div className="container-max relative z-10 px-4 text-center sm:px-6 lg:px-8">
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
@@ -75,13 +73,15 @@ export default function Certifications() {
                   <GlassCard padding="p-8">
                     <h3 className="text-xl font-bold text-navy-deep mb-6">Important Notes</h3>
                     <div className="space-y-4">
-                      <div className="flex items-start gap-3">
-                        <AlertTriangle size={18} className="text-amber-600 mt-0.5 shrink-0" />
-                        <p className="text-text-secondary text-sm leading-relaxed">
-                          Certificate surveillance dates are tracked separately from expiry dates.
-                          Surveillance status should be verified by the client before production publication.
-                        </p>
-                      </div>
+                      {certList.some((cert) => cert.verified !== true) && (
+                        <div className="flex items-start gap-3">
+                          <AlertTriangle size={18} className="text-amber-600 mt-0.5 shrink-0" />
+                          <p className="text-text-secondary text-sm leading-relaxed">
+                            Certificate surveillance dates are tracked separately from expiry dates.
+                            Unverified surveillance status should be confirmed before publication.
+                          </p>
+                        </div>
+                      )}
                       <div className="flex items-start gap-3">
                         <CheckCircle size={18} className="text-cyan-primary mt-0.5 shrink-0" />
                         <p className="text-text-secondary text-sm leading-relaxed">
@@ -183,10 +183,12 @@ export default function Certifications() {
                   <InfoPanel title="Surveillance audit due dates" icon={<Calendar size={19} />}>
                     <InfoRow label="1st audit due" value={formatCertificateDate(selectedCert.first_surveillance_date)} />
                     <InfoRow label="2nd audit due" value={formatCertificateDate(selectedCert.second_surveillance_date)} />
-                    <div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
-                      <AlertTriangle size={15} className="shrink-0" />
-                      Surveillance status pending client verification
-                    </div>
+                    {!selectedCert.verified && (
+                      <div className="mt-3 flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
+                        <AlertTriangle size={15} className="shrink-0" />
+                        Surveillance status pending client verification
+                      </div>
+                    )}
                   </InfoPanel>
                 </div>
 
@@ -213,45 +215,57 @@ function CertificateCard({ cert, onClick }) {
   return (
     <GlassCard
       className="group min-w-0 hover:border-cyan-primary/50 hover:shadow-cyan-glow/50"
-      padding="p-6"
+      padding="p-4 sm:p-5"
     >
-      <div className="mb-5 grid grid-cols-[76px_minmax(0,1fr)] items-start gap-4 sm:grid-cols-[80px_minmax(0,1fr)] sm:gap-5">
-        <CertificateThumbnail cert={cert} />
-        <div className="min-w-0">
-          <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-cyan-primary/10 text-cyan-primary">
-            <Award size={18} strokeWidth={2} />
+      <div className="grid gap-5 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-6">
+        <CertificatePreview cert={cert} onClick={onClick} />
+
+        <div className="flex min-w-0 flex-col">
+          <div className="mb-4 flex items-start gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cyan-primary/10 text-cyan-primary">
+              <Award size={18} strokeWidth={2} />
+            </div>
+            <div className="min-w-0">
+              <h3 className="break-words text-lg font-bold leading-snug text-navy-deep sm:text-xl">{cert.name}</h3>
+              <p className="mt-1 text-xs leading-5 text-text-secondary sm:text-sm">{cert.subtitle || ''}</p>
+            </div>
           </div>
-          <h3 className="break-words text-lg font-bold leading-snug text-navy-deep sm:text-xl">{cert.name}</h3>
-          <p className="mt-1 text-xs leading-5 text-text-secondary sm:text-sm">{cert.subtitle || ''}</p>
+
+          <div className="mb-4 space-y-3">
+            <CertRow label="Certificate No." value={cert.certificate_number} />
+            <CertRow label="Issued By" value={cert.issuing_organization} />
+            <CertRow label="Date of Certification" value={formatCertificateDate(cert.registration_date)} />
+            <CertRow label="Certificate Expiry" value={formatCertificateDate(cert.expiry_date)} />
+          </div>
+
+          {!cert.verified && (
+            <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-3 text-xs font-medium leading-5 text-amber-800">
+              <AlertTriangle size={16} strokeWidth={2} className="mt-0.5 shrink-0" />
+              <span>Surveillance status pending client verification</span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={onClick}
+            className="mt-auto flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-navy-primary transition-colors hover:bg-emerald-100"
+          >
+            View certificate details <Maximize size={16} strokeWidth={2} />
+          </button>
         </div>
       </div>
-
-      <div className="mb-5 space-y-3">
-        <CertRow label="Certificate No." value={cert.certificate_number} />
-        <CertRow label="Issued By" value={cert.issuing_organization} />
-        <CertRow label="Date of Certification" value={formatCertificateDate(cert.registration_date)} />
-        <CertRow label="Certificate Expiry" value={formatCertificateDate(cert.expiry_date)} />
-      </div>
-
-      <div className="mb-4 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-3 text-xs font-medium leading-5 text-amber-800 sm:text-sm">
-        <AlertTriangle size={16} strokeWidth={2} className="shrink-0" />
-        <span>Surveillance status pending client verification</span>
-      </div>
-
-      <button
-        type="button"
-        onClick={onClick}
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-navy-primary transition-colors hover:bg-emerald-100"
-      >
-        View certificate details <Maximize size={16} strokeWidth={2} />
-      </button>
     </GlassCard>
   );
 }
 
-function CertificateThumbnail({ cert }) {
+function CertificatePreview({ cert, onClick }) {
   return (
-    <div className="h-[108px] w-[76px] overflow-hidden rounded-lg border border-slate-200 bg-slate-50 sm:h-[112px] sm:w-[80px]">
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`View ${cert.name} certificate`}
+      className="group/preview relative flex h-[260px] min-w-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-3 transition-colors hover:border-cyan-primary/50 md:h-[320px]"
+    >
       {cert.preview_image ? (
         <img
           src={assetUrl(cert.preview_image)}
@@ -262,15 +276,19 @@ function CertificateThumbnail({ cert }) {
       ) : cert.certificate_pdf ? (
         <PdfPreview
           src={assetUrl(cert.certificate_pdf)}
-          title={`${cert.name} certificate thumbnail`}
+          title={`${cert.name} certificate preview`}
           className="bg-white"
         />
       ) : (
-        <div className="flex h-full items-center justify-center text-cyan-primary">
-          <FileText size={26} />
+        <div className="flex h-full flex-col items-center justify-center gap-3 text-text-secondary">
+          <FileText size={32} className="text-cyan-primary" />
+          <span className="text-sm">Certificate preview not available</span>
         </div>
       )}
-    </div>
+      <span className="absolute inset-x-3 bottom-3 inline-flex items-center justify-center gap-2 rounded-lg bg-white/95 px-3 py-2 text-xs font-semibold text-navy-primary opacity-0 shadow-sm transition-opacity group-hover/preview:opacity-100 group-focus-visible/preview:opacity-100">
+        View certificate <Maximize size={14} />
+      </span>
+    </button>
   );
 }
 
@@ -309,9 +327,9 @@ function formatCertificateDate(value) {
 
 function CertRow({ label, value }) {
   return (
-    <div className="flex justify-between items-center text-sm">
+    <div className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-start gap-2 text-xs sm:text-sm">
       <span className="text-text-secondary">{label}</span>
-      <span className="text-navy-primary font-medium">{value}</span>
+      <span className="break-words text-right font-medium text-navy-primary">{value}</span>
     </div>
   );
 }
