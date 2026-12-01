@@ -1,5 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.PROD ? '/api' : 'http://localhost:5000/api');
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 const API_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '');
 
 export function assetUrl(path) {
@@ -26,7 +25,7 @@ async function request(endpoint, options = {}) {
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
     throw new Error(errorData.error || `Request failed: ${response.status}`);
-  }
+  } 
 
   if (response.status === 204) {
     return null;
@@ -66,7 +65,6 @@ export const api = {
     method: 'POST',
     body: JSON.stringify(data),
   }),
-
   // Admin auth
   adminLogin: (data) => request('/auth/login', {
     method: 'POST',
@@ -96,7 +94,7 @@ export const api = {
     method: 'DELETE',
   }),
 
-  // Admin products
+   // Admin products
   getAdminProducts: (params) => {
     const searchParams = new URLSearchParams(params);
     return request(`/admin/products?${searchParams}`);
