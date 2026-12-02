@@ -1,6 +1,6 @@
 import { useParams, Link } from 'react-router-dom';
 import {
-  Mail, FileText, Clock, Info, AlertTriangle, Shield, ArrowRight,
+  Mail, FileText, Clock, Info, AlertTriangle, Shield, ArrowRight, ArrowLeft,
 } from 'lucide-react';
 import WhatsAppIcon from '../components/common/WhatsAppIcon';
 import { categories } from '../data/categories';
@@ -83,10 +83,17 @@ export default function ProductDetails() {
 
       <section className="py-12 lg:py-20">
         <div className="container-max px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-7 space-y-6">
-              <SectionReveal>
-                <div className="relative h-[500px] lg:h-[600px] rounded-3xl overflow-hidden border border-white/60 shadow-soft bg-white">
+          <Link
+            to="/products"
+            className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-navy-primary shadow-sm transition-colors hover:bg-slate-50 lg:hidden"
+          >
+            <ArrowLeft size={17} strokeWidth={2} />
+            Back to Products
+          </Link>
+          <div className="product-detail-content">
+            <div className="product-detail-column">
+              <SectionReveal className="product-detail-section product-detail-section--image">
+                <div className="product-detail-image-frame relative mx-auto w-full max-w-[600px] aspect-square rounded-3xl overflow-hidden border border-white/60 shadow-soft bg-white">
                   <img
                     src={assetUrl(
                       product.images && product.images.length > 0
@@ -95,18 +102,53 @@ export default function ProductDetails() {
                         : product.main_image || '/assets/products/placeholder.webp'
                     )}
                     alt={product.name}
-                    className="w-full h-full object-cover"
+                    className="product-detail-main-image"
                     loading="lazy"
                   />
                 </div>
-                <p className="text-[11px] text-text-secondary text-center uppercase tracking-widest font-medium">
-                  Original Ocean Care product packaging - Catalogue Page {product.source_page || '—'}
-                </p>
               </SectionReveal>
+
+              {product.specifications && product.specifications.length > 0 && (
+                <SectionReveal className="product-detail-section product-detail-section--specifications" delay={0.2}>
+                  <GlassCard padding="p-6">
+                    <h3 className="text-lg font-bold text-navy-deep mb-4 flex items-center gap-2">
+                      <Info size={20} strokeWidth={2} />
+                      Technical Specifications
+                    </h3>
+                    <div className="space-y-3">
+                      {product.specifications.map((spec, i) => (
+                        <div key={i} className="flex justify-between items-center py-2 border-b border-white/50 last:border-0">
+                          <span className="text-text-secondary text-sm">{spec.label}</span>
+                          <span className="text-navy-primary font-medium text-sm">{spec.value}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </GlassCard>
+                </SectionReveal>
+              )}
+
+              {product.precautions && product.precautions.length > 0 && (
+                <SectionReveal className="product-detail-section product-detail-section--precautions" delay={0.2}>
+                  <GlassCard padding="p-6" className="border-amber-100/50 bg-amber-50/30">
+                    <h3 className="text-lg font-bold text-navy-deep mb-4 flex items-center gap-2">
+                      <AlertTriangle size={20} strokeWidth={2} className="text-amber-600" />
+                      Precautions
+                    </h3>
+                    <ul className="space-y-3">
+                      {product.precautions.map((prec, i) => (
+                        <li key={i} className="flex items-start gap-3">
+                          <div className="w-2.5 h-2.5 rounded-full bg-amber-600 mt-1 shrink-0" />
+                          <span className="text-text-secondary text-sm leading-relaxed">{prec}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </GlassCard>
+                </SectionReveal>
+              )}
             </div>
 
-            <div className="lg:col-span-5 space-y-6">
-              <SectionReveal delay={0.1}>
+            <div className="product-detail-column">
+              <SectionReveal className="product-detail-section product-detail-section--intro" delay={0.1}>
                 <div>
                   <span className="text-[11px] font-bold text-cyan-primary uppercase tracking-widest mb-2 block">
                     {categoryLabel}
@@ -139,7 +181,7 @@ export default function ProductDetails() {
               </SectionReveal>
 
               {product.full_description && (
-                <SectionReveal delay={0.2}>
+                <SectionReveal className="product-detail-section product-detail-section--description" delay={0.2}>
                   <GlassCard padding="p-6">
                     <h3 className="text-lg font-bold text-navy-deep mb-3 flex items-center gap-2">
                       <FileText size={20} strokeWidth={2} />
@@ -151,7 +193,7 @@ export default function ProductDetails() {
               )}
 
               {product.features && product.features.length > 0 && (
-                <SectionReveal delay={0.2}>
+                <SectionReveal className="product-detail-section product-detail-section--features" delay={0.2}>
                   <GlassCard padding="p-6">
                     <h3 className="text-lg font-bold text-navy-deep mb-4 flex items-center gap-2">
                       <Shield size={20} strokeWidth={2} />
@@ -169,27 +211,8 @@ export default function ProductDetails() {
                 </SectionReveal>
               )}
 
-              {product.specifications && product.specifications.length > 0 && (
-                <SectionReveal delay={0.2}>
-                  <GlassCard padding="p-6">
-                    <h3 className="text-lg font-bold text-navy-deep mb-4 flex items-center gap-2">
-                      <Info size={20} strokeWidth={2} />
-                      Technical Specifications
-                    </h3>
-                    <div className="space-y-3">
-                      {product.specifications.map((spec, i) => (
-                        <div key={i} className="flex justify-between items-center py-2 border-b border-white/50 last:border-0">
-                          <span className="text-text-secondary text-sm">{spec.label}</span>
-                          <span className="text-navy-primary font-medium text-sm">{spec.value}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </GlassCard>
-                </SectionReveal>
-              )}
-
               {product.instructions && product.instructions.length > 0 && (
-                <SectionReveal delay={0.2}>
+                <SectionReveal className="product-detail-section product-detail-section--instructions" delay={0.2}>
                   <GlassCard padding="p-6">
                     <h3 className="text-lg font-bold text-navy-deep mb-4 flex items-center gap-2">
                       <Clock size={20} strokeWidth={2} />
@@ -204,24 +227,6 @@ export default function ProductDetails() {
                 </SectionReveal>
               )}
 
-              {product.precautions && product.precautions.length > 0 && (
-                <SectionReveal delay={0.2}>
-                  <GlassCard padding="p-6" className="border-amber-100/50 bg-amber-50/30">
-                    <h3 className="text-lg font-bold text-navy-deep mb-4 flex items-center gap-2">
-                      <AlertTriangle size={20} strokeWidth={2} className="text-amber-600" />
-                      Precautions
-                    </h3>
-                    <ul className="space-y-3">
-                      {product.precautions.map((prec, i) => (
-                        <li key={i} className="flex items-start gap-3">
-                          <div className="w-2.5 h-2.5 rounded-full bg-amber-600 mt-1 shrink-0" />
-                          <span className="text-text-secondary text-sm leading-relaxed">{prec}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </GlassCard>
-                </SectionReveal>
-              )}
             </div>
           </div>
         </div>
