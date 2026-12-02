@@ -354,3 +354,4 @@
 .page-header.site-page-hero{padding:100px 24px 44px;background:radial-gradient(ellipse at 82% 18%,rgba(55,155,172,.24),transparent 32%),linear-gradient(115deg,#102f38 0%,#153d47 58%,#1a4a53 100%)}
 @media(max-width:800px){.site-page-hero{padding:96px 20px 36px}}
 @media(max-width:560px){.site-page-hero{padding:92px 18px 30px}.page-header.site-page-hero{padding:92px 18px 30px}}
+.contact-submit-toast.text-white{color:#fff!important}

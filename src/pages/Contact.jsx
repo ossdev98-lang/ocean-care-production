@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Mail, Phone, MapPin, Send, AlertCircle, CheckCircle,
@@ -25,6 +25,13 @@ export default function Contact() {
   const [submitStatus, setSubmitStatus] = useState(null);
 
   const { data: settings, loading: settingsLoading } = useSettings({ group_name: 'contact' });
+
+  useEffect(() => {
+    if (!submitStatus) return undefined;
+
+    const timeoutId = window.setTimeout(() => setSubmitStatus(null), 3000);
+    return () => window.clearTimeout(timeoutId);
+  }, [submitStatus]);
 
   const getSetting = (key, fallback = '') => {
     if (!settings) return fallback;
@@ -58,7 +65,7 @@ export default function Contact() {
     setIsSubmitting(true);
 
     try {
-      await api.submitEnquiry({
+      const result = await api.submitEnquiry({
         customer_name: formData.fullName,
         company_name: formData.companyName || '',
         email: formData.email,
@@ -67,7 +74,14 @@ export default function Contact() {
         message: formData.message,
         source: 'website',
       });
-      setSubmitStatus('success');
+      const emailDelivery = result.emailDelivery || {};
+      if (emailDelivery.contactNotificationSent && emailDelivery.acknowledgementSent) {
+        setSubmitStatus('success');
+      } else if (emailDelivery.acknowledgementSent) {
+        setSubmitStatus('partial');
+      } else {
+        setSubmitStatus('email-warning');
+      }
       setFormData({
         fullName: '', companyName: '', email: '', mobileNumber: '', interestedProduct: '', message: '',
       });
@@ -313,12 +327,12 @@ export default function Contact() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 20 }}
-              className="fixed top-24 right-6 z-50 bg-cyan-primary text-white px-6 py-4 rounded-xl shadow-lg flex items-center gap-3"
+              className="contact-submit-toast fixed top-24 right-6 z-50 bg-cyan-primary text-white px-6 py-4 rounded-xl shadow-lg flex items-center gap-3"
             >
               <CheckCircle size={20} strokeWidth={2} />
-              <span className="font-medium">Message sent successfully!</span>
+              <span className="font-medium">Thank you! Your enquiry was submitted and a confirmation email was sent to you.</span>
             </motion.div>
-          ) : (
+          ) : submitStatus === 'error' ? (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -326,7 +340,21 @@ export default function Contact() {
               className="fixed top-24 right-6 z-50 bg-red-500 text-white px-6 py-4 rounded-xl shadow-lg flex items-center gap-3"
             >
               <AlertCircle size={20} strokeWidth={2} />
-              <span className="font-medium">Failed to send message. Please try again.</span>
+              <span className="font-medium">Failed to submit your enquiry. Please try again.</span>
+            </motion.div>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 20 }}
+              className="fixed top-24 right-6 z-50 bg-amber-500 text-white px-6 py-4 rounded-xl shadow-lg flex items-center gap-3"
+            >
+              <AlertCircle size={20} strokeWidth={2} />
+              <span className="font-medium">
+                {submitStatus === 'partial'
+                  ? 'Your enquiry was received and confirmation sent, but our team notification failed. We will follow up soon.'
+                  : 'Your enquiry was received, but we could not send a confirmation email. We will get back to you soon.'}
+              </span>
             </motion.div>
           )}
         </AnimatePresence>
