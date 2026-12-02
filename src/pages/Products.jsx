@@ -223,7 +223,7 @@ function ProductCard({ product, index }) {
             }}
             className="catalog-enquire-button"
           >
-            <WhatsAppIcon size={14} strokeWidth={2} />
+            <WhatsAppIcon size={14} />
             Enquire
           </button>
         </div>

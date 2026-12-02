@@ -1,5 +1,4 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faWhatsapp } from '@fortawesome/free-brands-svg-icons';
+import WhatsAppIcon from './WhatsAppIcon';
 
 const WHATSAPP_NUMBER = (import.meta.env.VITE_WHATSAPP_NUMBER || '+919111221331').replace(/\D/g, '');
 
@@ -25,7 +24,7 @@ export default function WhatsAppButton({ productName }) {
         transition-all duration-300
       "
     >
-      <FontAwesomeIcon icon={faWhatsapp} className="text-[36px] md:text-[42px]" />
+      <WhatsAppIcon className="text-[36px] md:text-[42px]" />
     </a>
   );
 }

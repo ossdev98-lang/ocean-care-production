@@ -127,7 +127,7 @@ export default function Contact() {
                           href={`mailto:${email}`}
                         />
                         <ContactInfoCard
-                          icon={<WhatsAppIcon size={17} strokeWidth={2} />}
+                          icon={<WhatsAppIcon size={17} />}
                           title="WhatsApp Enquiry"
                           value={whatsapp}
                           href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`}
@@ -147,9 +147,9 @@ export default function Contact() {
                         href={`https://wa.me/${whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent('Hello A & H MEDICARE, I am interested in your Ocean Care products. Please share product details and quotation.')}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#20c968] py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#16b85a]"
+                        className="whatsapp-cta flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-sm font-semibold transition-colors"
                       >
-                        <WhatsAppIcon size={16} strokeWidth={2} />
+                        <WhatsAppIcon size={16} />
                         Message on WhatsApp
                       </a>
                     </GlassCard>

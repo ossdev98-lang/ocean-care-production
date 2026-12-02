@@ -164,9 +164,9 @@ export default function ProductDetails() {
                       href={`https://wa.me/${companyInfo.whatsappNumber}?text=${whatsappMsg}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="product-detail-whatsapp flex-1 py-4 px-6 rounded-2xl font-semibold flex items-center justify-center gap-2 smooth-transition hover:shadow-cyan-glow"
+                      className="whatsapp-cta flex-1 py-4 px-6 rounded-2xl font-semibold flex items-center justify-center gap-2 smooth-transition hover:shadow-cyan-glow"
                     >
-                      <WhatsAppIcon size={20} strokeWidth={2} />
+                      <WhatsAppIcon size={20} />
                       WhatsApp Enquiry
                     </a>
                     <Link
@@ -274,7 +274,7 @@ export default function ProductDetails() {
                           }}
                           className="catalog-enquire-button"
                         >
-                          <WhatsAppIcon size={14} strokeWidth={2} />
+                          <WhatsAppIcon size={14} />
                           Enquire
                         </button>
                       </div>

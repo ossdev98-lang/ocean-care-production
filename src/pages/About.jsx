@@ -223,9 +223,9 @@ export default function About() {
                   href={`https://wa.me/${whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent('Hello A & H MEDICARE, I would like to discuss business opportunities with Ocean Care products. Please share product details and quotation.')}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-8 py-4 bg-cyan-primary text-navy-deep text-sm font-semibold rounded-xl smooth-transition hover:bg-[#0ea5e2] hover:shadow-cyan-glow flex items-center justify-center gap-2"
+                  className="whatsapp-cta px-8 py-4 text-sm font-semibold rounded-xl smooth-transition flex items-center justify-center gap-2"
                 >
-                  <WhatsAppIcon size={20} strokeWidth={2} />
+                  <WhatsAppIcon size={20} />
                   WhatsApp Us
                 </a>
                 <Link
